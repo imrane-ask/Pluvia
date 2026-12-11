@@ -17,7 +17,7 @@ Developed as a student engineering prototype in Marrakech, Morocco. Oued Issil i
 
 ## SolidWorks 3D model
 
-[![Front view of the PLUVIA drain, diversion valve and reserve basin](assets/branding/solidworks-front.webp)](hardware/solidworks/normal.stl)
+[![Annotated SolidWorks assembly showing the street inlets, ultrasonic sensors, collector, emergency basin, alarm mast and base](assets/branding/solidworks-front.webp)](hardware/solidworks/normal.stl)
 
 Select the preview to rotate and zoom the **normal-operation assembly** on GitHub. For engineering work, open the [master STEP assembly](hardware/solidworks/SMART_DRAIN_FINAL/01_OUVRIR_CE_FICHIER.step) in SolidWorks. The [four scenario models](hardware/solidworks/SMART_DRAIN_FINAL/03_SECOURS_NE_PAS_ASSEMBLER/) show normal flow, a blockage, heavy rainfall and a critical reserve level.
 
