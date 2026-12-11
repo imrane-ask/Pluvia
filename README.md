@@ -1,4 +1,5 @@
 <div align="center">
+  <img src="assets/branding/pluvia-preview.webp" alt="PLUVIA branding" width="240">
   <h1>PLUVIA | بلوفيا</h1>
   <p><em>La pluie sous surveillance.</em></p>
   <p>Open-source urban drainage monitoring and early-warning prototype</p>
@@ -50,8 +51,8 @@ flowchart TD
 | [docs/setup.md](docs/setup.md) | Reproduction and demonstration instructions |
 | [arduino/Demo3/Demo3.ino](arduino/Demo3/Demo3.ino) | Team-supplied Demo3 Arduino sketch |
 | `arduino/archive/` | Earlier firmware snapshots |
-| `hardware/solidworks/` | STEP assembly and four hydraulic scenarios (local upload pending) |
-| `assets/branding/` | Original PLUVIA visual identity (local upload pending) |
+| [hardware/solidworks/](hardware/solidworks/) | CAD assembly instructions; STEP models pending upload |
+| [assets/branding/](assets/branding/) | Original branding preview; full-resolution asset pending |
 | `backend/` | Node-RED flow export from the development PC |
 | `mobile/` | Flutter Android source and original branding assets |
 
