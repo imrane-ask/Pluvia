@@ -48,15 +48,18 @@ flowchart TD
 | [docs/architecture.md](docs/architecture.md) | Telemetry contract, source management and alert logic |
 | [docs/validation.md](docs/validation.md) | Reported tests, pending commissioning and limitations |
 | [docs/setup.md](docs/setup.md) | Reproduction and demonstration instructions |
-| `arduino/` | Firmware snapshots and final team sketch |
+| [arduino/Demo3/Demo3.ino](arduino/Demo3/Demo3.ino) | Team-supplied Demo3 Arduino sketch |
+| `arduino/archive/` | Earlier firmware snapshots |
+| `hardware/solidworks/` | STEP assembly and four hydraulic scenarios (local upload pending) |
+| `assets/branding/` | Original PLUVIA visual identity (local upload pending) |
 | `backend/` | Node-RED flow export from the development PC |
 | `mobile/` | Flutter Android source and original branding assets |
 
-The documentation is being assembled from project records. The exact local Flutter source, final Node-RED export and logo must be uploaded from the development PC; do not mistake documentation for a complete runnable checkout.
+The documentation is being assembled from project records. The final team-supplied Demo3 sketch is available. The exact local Flutter source, Node-RED export, CAD package and original branding assets must still be uploaded from the development PC; do not mistake documentation for a complete runnable checkout. The CAD package uses STEP exchange models rather than native SolidWorks constraints or configurations.
 
 ## Status
 
-**Experimental educational prototype.** The team reports successful simulated Android alarms, local incident history and station supervision. A screen-off alarm was observed in a local test; delivery after OS process termination is not guaranteed. The unified physical Arduino-to-phone path still requires end-to-end wet testing. Firebase, external calls and the map are postponed.
+**Experimental educational prototype.** The team reports successful simulated Android alarms, local incident history and station supervision. A screen-off alarm was observed in a local test; delivery after OS process termination is not guaranteed. The team subsequently reported that physical Arduino measurements reached the Android app after correcting sensor calibration. Quantitative wet-test results and physical critical-alarm validation remain to be documented. Firebase, external calls and the map are postponed.
 
 PLUVIA is not a certified flood-warning or municipal control system. Do not use it as the sole means of life-safety warning.
 
