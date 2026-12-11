@@ -12,7 +12,7 @@
         "type": "serial-port",
         "z": "1e0f0ee31a8e931e",
         "name": "IN",
-        "serialport": "${PLUVIA_SERIAL_PORT}",
+        "serialport": "COM4",
         "serialbaud": "9600",
         "databits": 8,
         "parity": "none",
@@ -297,5 +297,13 @@
                 "b3ae464738933253"
             ]
         ]
+    },
+    {
+        "id": "63150bd970256fcf",
+        "type": "global-config",
+        "env": [],
+        "modules": {
+            "node-red-node-serialport": "2.1.1"
+        }
     }
 ]
