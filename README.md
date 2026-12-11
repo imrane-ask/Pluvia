@@ -1,8 +1,11 @@
 <div align="center">
-  <img src="assets/branding/pluvia-readme.png" alt="PLUVIA project logo" width="360">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/branding/pluvia-readme.png">
+    <img src="assets/branding/pluvia-light.webp" alt="PLUVIA" width="360">
+  </picture>
   <h1>PLUVIA | بلوفيا</h1>
   <p><em>La pluie sous surveillance.</em></p>
-  <p>PLUVIA monitors water levels in an urban drain and its reserve basin. An Arduino Uno controls a diversion valve, while Node-RED relays measurements and overflow alerts to a Flutter dashboard.</p>
+  <p>PLUVIA is an IoT prototype for urban stormwater monitoring in Marrakech. An Arduino Uno measures water depth in a drain and reserve basin and controls a diversion valve. Node-RED processes the readings, and a Flutter dashboard shows water levels and alerts operators when the reserve is full and the drain continues to rise.</p>
   <p><img src="https://img.shields.io/badge/Arduino-Uno-00979D?logo=arduino" alt="Arduino Uno"> <img src="https://img.shields.io/badge/Node--RED-IoT-8F0000?logo=nodered" alt="Node-RED"> <img src="https://img.shields.io/badge/Flutter-Android-02569B?logo=flutter" alt="Flutter"> <img src="https://img.shields.io/badge/status-experimental-F5BB67" alt="Experimental"></p>
 </div>
 
@@ -11,6 +14,12 @@
 Heavy rainfall and obstructed urban drains can cause water accumulation faster than conventional drainage can accommodate. PLUVIA explores a low-cost, locally operated approach: measure the main drain and a reserve basin, divert water under local microcontroller control, and warn an operator when reserve capacity is reached and the main drain continues rising.
 
 Developed as a student engineering prototype in Marrakech, Morocco. Oued Issil is the demonstration station label, not a claim of installed municipal infrastructure.
+
+## SolidWorks 3D model
+
+[![Isometric view of the PLUVIA tabletop drainage assembly in normal operation](assets/branding/assembly.webp)](hardware/solidworks/normal.stl)
+
+Select the preview to rotate and zoom the **normal-operation assembly** on GitHub. For engineering work, open the [master STEP assembly](hardware/solidworks/SMART_DRAIN_FINAL/01_OUVRIR_CE_FICHIER.step) in SolidWorks. The [four scenario models](hardware/solidworks/SMART_DRAIN_FINAL/03_SECOURS_NE_PAS_ASSEMBLER/) show normal flow, a blockage, heavy rainfall and a critical reserve level.
 
 ## Architecture
 
