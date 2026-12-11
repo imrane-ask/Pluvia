@@ -1,8 +1,8 @@
 <div align="center">
-  <img src="assets/branding/pluvia-readme.svg" alt="PLUVIA project logo" width="360">
+  <img src="assets/branding/pluvia-readme.png" alt="PLUVIA project logo" width="360">
   <h1>PLUVIA | بلوفيا</h1>
   <p><em>La pluie sous surveillance.</em></p>
-  <p>An open-source IoT prototype for monitoring urban drains, controlling stormwater diversion and alerting operators to overflow risk.</p>
+  <p>PLUVIA monitors water levels in an urban drain and its reserve basin. An Arduino Uno controls a diversion valve, while Node-RED relays measurements and overflow alerts to a Flutter dashboard.</p>
   <p><img src="https://img.shields.io/badge/Arduino-Uno-00979D?logo=arduino" alt="Arduino Uno"> <img src="https://img.shields.io/badge/Node--RED-IoT-8F0000?logo=nodered" alt="Node-RED"> <img src="https://img.shields.io/badge/Flutter-Android-02569B?logo=flutter" alt="Flutter"> <img src="https://img.shields.io/badge/status-experimental-F5BB67" alt="Experimental"></p>
 </div>
 
