@@ -12,7 +12,7 @@
         "type": "serial-port",
         "z": "1e0f0ee31a8e931e",
         "name": "IN",
-        "serialport": "COM4",
+        "serialport": "${PLUVIA_SERIAL_PORT}",
         "serialbaud": "9600",
         "databits": 8,
         "parity": "none",
