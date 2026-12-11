@@ -41,6 +41,12 @@ flowchart TD
   F --> N[Alarm and incident history]
 ```
 
+### Node-RED flow
+
+[![PLUVIA Node-RED flow showing the serial input, simulator, source selection, risk assessment and station API](docs/images/node-red-flow.svg)](docs/images/node-red-flow.svg)
+
+The exported view shows simulation mode with the serial input disconnected. The virtual Arduino supplies readings to `Source Manager`, and `Risk Engine` reports `NORMAL`. The HTTP branch serves the latest station reading to the Flutter app. [Import the Node-RED flow](backend/flows.json).
+
 ## Capabilities
 
 - Arduino-local water diversion, reserve protection and alarm logic.
