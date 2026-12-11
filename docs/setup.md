@@ -2,15 +2,15 @@
 
 ## Requirements
 
-Arduino Uno and two HC-SR04 sensors, servo, LED/buzzer, clean-water model, USB cable, Node.js/Node-RED, serialport palette node, Flutter Android SDK and Android phone. Use the actual team firmware and export when available.
+Arduino Uno and two HC-SR04 sensors, servo, LED/buzzer, clean-water model, USB cable, Node.js/Node-RED, serialport palette node, Flutter Android SDK and Android phone. Use [Demo3](../arduino/Demo3/Demo3.ino) and the [backend export](../backend/flows.json).
 
 ## Backend
 
-Install Node-RED according to its documentation, then add node-red-node-serialport through Manage palette. Import the team flow JSON when uploaded. Deploy, run simulation and open http://localhost:1880/api/stations/MRK-ISSIL-01. For physical mode select the actual serial port, 9600 baud, newline split, string output. Close competing serial monitors. Keep the editor and API on a trusted LAN.
+Install Node-RED according to its documentation, then add node-red-node-serialport through Manage palette. Import `backend/flows.json` into a fresh workspace. Deploy, run simulation and open http://localhost:1880/api/stations/MRK-ISSIL-01. For physical mode select the actual serial port, 9600 baud, newline split, string output. Close competing serial monitors. Keep the editor and API on a trusted LAN.
 
 ## Android
 
-From the mobile directory (once the source is uploaded):
+From the mobile directory:
 
     flutter pub get
     flutter analyze lib

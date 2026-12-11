@@ -17,3 +17,8 @@ key.properties
 .vscode/
 .idea/
 *.log
+
+node_modules/
+**/.kotlin/
+**/.config.runtime.json
+**/settings.js

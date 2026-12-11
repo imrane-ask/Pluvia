@@ -1,0 +1,22 @@
+SMART DRAIN FINAL — DÉMARRAGE
+
+1. Extraire tout le ZIP dans un dossier sur votre PC.
+2. Dans SolidWorks, ouvrir UNIQUEMENT 01_OUVRIR_CE_FICHIER.step.
+3. Importer en conservant la structure d'assemblage (pas comme pièce multicorps).
+4. Enregistrer sous SMART_DRAIN_FINAL.SLDASM avec les pièces référencées dans le même dossier. Si nécessaire, rompre le lien 3D Interconnect ou réimporter avec cette option désactivée.
+5. L'arbre doit contenir les cinq sous-assemblages suivants :
+   00_INFRASTRUCTURE_COMMUNE, 01_NORMAL, 02_BOUCHON, 03_PLUIE_FORTE, 04_BASSIN_CRITIQUE.
+   Au premier affichage, les quatre états variables sont superposés : c'est normal.
+   Ne déplacer aucune pièce. Ne pas insérer les modèles de secours dans le MASTER.
+6. ConfigurationManager : clic droit sur le nom de l'assemblage, Ajouter une configuration. Créer les quatre configurations. Pour chacune, supprimer (Suspendre / Suppress, pas effacer) les trois sous-assemblages d'état non utilisés, en choisissant « Cette configuration ». Toujours garder l'infrastructure commune active.
+
+TABLEAU (A = actif, S = supprimé dans la configuration)
+Configuration        Commun   NORMAL   BOUCHON   PLUIE   CRITIQUE
+01_NORMAL               A        A        S        S       S
+02_BOUCHON              A        S        A        S       S
+03_PLUIE_FORTE          A        S        S        A       S
+04_BASSIN_CRITIQUE      A        S        S        S       A
+
+Si vous ne pouvez pas créer les configurations, le dossier 03_SECOURS contient quatre modèles complets autonomes : ouvrir un seul à la fois pour la présentation. Ils ne doivent jamais être insérés dans le MASTER.
+
+Architecture : un bassin unique ouvert en haut, parois et fond sans percement ; trois capteurs ; une vanne ; aucun débris en pluie forte. Les volumes d'eau sont illustratifs. Les STEP n'ont pas de configurations natives ni de contraintes SolidWorks. L'import réel dans SolidWorks reste à vérifier.

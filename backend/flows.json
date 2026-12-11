@@ -1,0 +1,301 @@
+[
+    {
+        "id": "1e0f0ee31a8e931e",
+        "type": "tab",
+        "label": "Pluvia",
+        "disabled": false,
+        "info": "",
+        "env": []
+    },
+    {
+        "id": "1e15408af634dca7",
+        "type": "serial-port",
+        "z": "1e0f0ee31a8e931e",
+        "name": "IN",
+        "serialport": "${PLUVIA_SERIAL_PORT}",
+        "serialbaud": "9600",
+        "databits": 8,
+        "parity": "none",
+        "stopbits": 1,
+        "waitfor": "",
+        "dtr": "none",
+        "rts": "none",
+        "cts": "none",
+        "dsr": "none",
+        "newline": "\\n",
+        "bin": "false",
+        "out": "char",
+        "addchar": "",
+        "responsetimeout": 10000
+    },
+    {
+        "id": "66afd1f70216ee52",
+        "type": "serial in",
+        "z": "1e0f0ee31a8e931e",
+        "name": "IN",
+        "serial": "1e15408af634dca7",
+        "x": 70,
+        "y": 200,
+        "wires": [
+            [
+                "c234365463cebd70",
+                "be8f39cb246e7b45"
+            ]
+        ]
+    },
+    {
+        "id": "c234365463cebd70",
+        "type": "debug",
+        "z": "1e0f0ee31a8e931e",
+        "name": "debug 1",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "payload",
+        "targetType": "msg",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 300,
+        "y": 160,
+        "wires": []
+    },
+    {
+        "id": "be8f39cb246e7b45",
+        "type": "function",
+        "z": "1e0f0ee31a8e931e",
+        "name": "Process Sensor Data",
+        "func": "\nlet text = String(msg.payload).trim();\n\nlet data = context.get(\"data\") || {};\n\n// Upper drain water level\nif (text.startsWith(\"Upper drain water:\")) {\n    // Start a fresh measurement cycle\n    data = {};\n    data.upper = parseFloat(text.split(\":\")[1]);\n}\n\n// Lower reserve water level\nif (text.startsWith(\"Lower basin water\")) {\n    data.lower = parseFloat(text.split(\":\")[1]);\n}\n\n// Valve state\nif (text.startsWith(\"Decision:\")) {\n    data.valve = text.includes(\"CLOSE\") ? \"CLOSED\" :\n        text.includes(\"OPEN\") ? \"OPEN\" : \"UNKNOWN\";\n}\n\n// Overflow state reported by Arduino\nif (text.startsWith(\"Overflow:\")) {\n    let value = text.split(\":\")[1].trim().toLowerCase();\n\n    if (value === \"no\") {\n        data.overflow = false;\n    } else if (\n        value === \"yes\" ||\n        value === \"reserve full and drain rising\"\n    ) {\n        data.overflow = true;\n    }\n}\n\n// Servo position\nif (text.startsWith(\"Servo command:\")) {\n    data.servo = parseFloat(text.split(\":\")[1]);\n}\n\ncontext.set(\"data\", data);\n\n// Send only complete measurements\nif (text.startsWith(\"Servo command:\")) {\n\n    const valid =\n        Number.isFinite(data.upper) &&\n        Number.isFinite(data.lower) &&\n        Number.isFinite(data.servo) &&\n        data.upper >= 0 &&\n        data.lower >= 0 &&\n        [\"OPEN\", \"CLOSED\"].includes(data.valve) &&\n        typeof data.overflow === \"boolean\";\n\n    context.set(\"data\", {});\n\n    if (!valid) {\n\n        node.warn(JSON.stringify(data));\n\n        \n        node.status({\n            fill: \"red\",\n            shape: \"ring\",\n            text: \"Incomplete measurements\"\n        });\n\n        return null;\n    }\n\n    msg.payload = {\n        ...data,\n        data_source: \"REAL\"\n    };\n\n    node.status({\n        fill: \"green\",\n        shape: \"dot\",\n        text: \"Physical Arduino\"\n    });\n\n    return msg;\n}\n\nreturn null;\n",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 340,
+        "y": 260,
+        "wires": [
+            [
+                "710b44f4c3f12dc8",
+                "b3ae464738933253"
+            ]
+        ]
+    },
+    {
+        "id": "710b44f4c3f12dc8",
+        "type": "debug",
+        "z": "1e0f0ee31a8e931e",
+        "name": "debug 2",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "false",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 500,
+        "y": 160,
+        "wires": []
+    },
+    {
+        "id": "126a106be4ecfa21",
+        "type": "http in",
+        "z": "1e0f0ee31a8e931e",
+        "name": "Get Station Data",
+        "url": "/api/stations/MRK-ISSIL-01",
+        "method": "get",
+        "upload": false,
+        "skipBodyParsing": false,
+        "swaggerDoc": "",
+        "x": 700,
+        "y": 440,
+        "wires": [
+            [
+                "497fa28c71db764d"
+            ]
+        ]
+    },
+    {
+        "id": "c9c3bdd9d2b9ec91",
+        "type": "http response",
+        "z": "1e0f0ee31a8e931e",
+        "name": "",
+        "statusCode": "",
+        "headers": {},
+        "x": 1150,
+        "y": 440,
+        "wires": []
+    },
+    {
+        "id": "497fa28c71db764d",
+        "type": "function",
+        "z": "1e0f0ee31a8e931e",
+        "name": "Retrieve Station Data",
+        "func": "\nconst data = flow.get(\"latestStation\");\n\nmsg.headers = {\n    \"Content-Type\": \"application/json\",\n    \"Cache-Control\": \"no-store\"\n};\n\nif (!data) {\n    msg.statusCode = 503;\n    msg.payload = {\n        error: \"Station data not available\" \n    };\n    return msg;\n}\n\nmsg.statusCode = 200;\nmsg.payload = data;\n\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 940,
+        "y": 500,
+        "wires": [
+            [
+                "c9c3bdd9d2b9ec91"
+            ]
+        ]
+    },
+    {
+        "id": "337d403d12029467",
+        "type": "inject",
+        "z": "1e0f0ee31a8e931e",
+        "name": "Start Simulation",
+        "props": [
+            {
+                "p": "payload"
+            },
+            {
+                "p": "topic",
+                "vt": "str"
+            }
+        ],
+        "repeat": "2",
+        "crontab": "",
+        "once": true,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "",
+        "payloadType": "date",
+        "x": 130,
+        "y": 340,
+        "wires": [
+            [
+                "2261cbfa173031a8"
+            ]
+        ]
+    },
+    {
+        "id": "2261cbfa173031a8",
+        "type": "function",
+        "z": "1e0f0ee31a8e931e",
+        "name": "Virtual Arduino Simulator",
+        "func": "\n\n// Simulated rainfall scenarios\nconst scenarios = [\n    {upper: 2.0, lower: 0.5},\n    {upper: 3.0, lower: 0.5},\n    {upper: 4.0, lower: 0.5},\n    {upper: 5.1, lower: 0.8},\n    {upper: 5.2, lower: 1.5},\n    {upper: 4.8, lower: 2.2},\n    {upper: 4.5, lower: 3.0},\n    {upper: 4.8, lower: 3.2},\n    {upper: 5.2, lower: 3.2},\n    {upper: 5.6, lower: 3.2},\n    {upper: 6.0, lower: 3.2},\n    {upper: 6.5, lower: 3.2}\n];\n\n// Remember current simulation step\nlet step = context.get(\"step\") || 0;\n\nlet data = scenarios[step];\n\n// Simulate valve command\nlet valve = data.upper >= 5 && data.lower < 3\n    ? \"OPEN\"\n    : \"CLOSED\";\n\n// Prepare simulated sensor data\nmsg.payload = {\n    upper: data.upper,\n    lower: data.lower,\n    valve: valve,\n    overflow: false,\n    servo: valve === \"OPEN\" ? 90 : 0,\n    data_source: \"SIMULATION\"\n};\n\n// Advance to the next measurement\ncontext.set(\"step\", (step + 1) % scenarios.length);\n\nreturn msg;\n",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 350,
+        "y": 460,
+        "wires": [
+            [
+                "e1682f81d8442565",
+                "b3ae464738933253"
+            ]
+        ]
+    },
+    {
+        "id": "e1682f81d8442565",
+        "type": "debug",
+        "z": "1e0f0ee31a8e931e",
+        "name": "debug 4",
+        "active": false,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "false",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 440,
+        "y": 360,
+        "wires": []
+    },
+    {
+        "id": "b3ae464738933253",
+        "type": "function",
+        "z": "1e0f0ee31a8e931e",
+        "name": "Source Manager",
+        "func": "\n\nconst data = msg.payload;\n\n// Manual reset to simulation mode\nif (msg.topic === \"reset_source\") {\n    flow.set(\"activeSource\", \"SIMULATION\");\n    flow.set(\"latestStation\", null);\n    flow.set(\"upperHistory\", []);\n    flow.set(\"previousSeverity\", \"UNKNOWN\");\n\n    node.status({\n        fill: \"yellow\",\n        shape: \"ring\",\n        text: \"Simulation enabled\"\n    });\n\n    return null;\n}\n\nif (!data || typeof data !== \"object\") {\n    return null;\n}\n\nconst source = data.data_source;\n\nif (![\"SIMULATION\", \"REAL\"].includes(source)) {\n    return null;\n}\n\nif (\n    !Number.isFinite(data.upper) ||\n    !Number.isFinite(data.lower) ||\n    data.upper < 0 ||\n    data.lower < 0 ||\n    ![\"OPEN\", \"CLOSED\"].includes(data.valve) ||\n    !Number.isFinite(data.servo) ||\n    typeof data.overflow !== \"boolean\"\n) {\n    node.warn(\"Invalid sensor measurements\");\n    return null;\n}\n\nlet activeSource =\n    flow.get(\"activeSource\") || \"SIMULATION\";\n\n// Physical Arduino takes priority\nif (source === \"REAL\" &&\n    activeSource !== \"REAL\") {\n\n    activeSource = \"REAL\";\n\n    flow.set(\"activeSource\", \"REAL\");\n    flow.set(\"upperHistory\", []);\n    flow.set(\"previousSeverity\", \"UNKNOWN\");\n    flow.set(\"latestStation\", null);\n}\n\n// Ignore simulation after physical monitoring starts\nif (source !== activeSource) {\n    return null;\n}\n\nnode.status({\n    fill: source === \"REAL\" ? \"green\" : \"yellow\",\n    shape: \"dot\",\n    text: source\n});\n\nreturn msg;\n",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 690,
+        "y": 340,
+        "wires": [
+            [
+                "2922628dac0a3373"
+            ]
+        ]
+    },
+    {
+        "id": "2922628dac0a3373",
+        "type": "function",
+        "z": "1e0f0ee31a8e931e",
+        "name": "Risk Engine",
+        "func": "\n\nconst data = msg.payload;\n\nconst upper = data.upper;\nconst lower = data.lower;\n\nconst UPPER_THRESHOLD = 5;\nconst LOWER_THRESHOLD = 3;\n\n// Keep the last three measurements\nlet history = flow.get(\"upperHistory\") || [];\n\nhistory.push(upper);\nhistory = history.slice(-3);\n\nflow.set(\"upperHistory\", history);\n\n// Detect increasing water level\nconst rising =\n    history.length === 3 &&\n    history[1] >= history[0] &&\n    history[2] >= history[1] &&\n    history[2] - history[0] >= 0.3;\n\nconst reserveFull = lower >= LOWER_THRESHOLD;\n\nlet severity = \"NORMAL\";\nlet message = \"Fonctionnement normal\";\n\n// Evaluate the flooding risk\nif (data.overflow === true ||\n    (reserveFull &&\n        upper >= UPPER_THRESHOLD &&\n        rising)) {\n\n    severity = \"CRITICAL\";\n    message =\n        \"Réserve saturée et risque de débordement\";\n\n} else if (reserveFull) {\n\n    severity = \"WARNING\";\n    message = \"Bassin de réserve saturé\";\n\n} else if (upper >= UPPER_THRESHOLD) {\n\n    severity = \"ELEVATED\";\n    message = \"Niveau élevé du drain principal\";\n}\n\n// Trigger an alarm when entering CRITICAL\nconst previousSeverity =\n    flow.get(\"previousSeverity\") || \"UNKNOWN\";\n\nconst triggerAlarm =\n    severity === \"CRITICAL\" &&\n    previousSeverity !== \"CRITICAL\";\n\nflow.set(\"previousSeverity\", severity);\n\n// Complete station information\nmsg.payload = {\n    station_id: \"MRK-ISSIL-01\",\n    station_name: \"Oued Issil\",\n    city: \"Marrakech\",\n\n    upper: upper,\n    lower: lower,\n\n    valve: data.valve,\n    overflow: data.overflow,\n    servo: data.servo,\n\n    rising: rising,\n    severity: severity,\n    message: message,\n    triggerAlarm: triggerAlarm,\n\n    history: history,\n    data_source: data.data_source,\n\n    timestamp: new Date().toISOString()\n};\n\n// Store latest data for the HTTP API\nflow.set(\"latestStation\", msg.payload);\n\nconst colors = {\n    NORMAL: \"green\",\n    ELEVATED: \"yellow\",\n    WARNING: \"yellow\",\n    CRITICAL: \"red\"\n};\n\nnode.status({\n    fill: colors[severity],\n    shape: \"dot\",\n    text: severity + \" | \" + data.data_source\n});\n\nreturn msg;\n",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 910,
+        "y": 280,
+        "wires": [
+            [
+                "ee3fa0e4c2cb4cd4"
+            ]
+        ]
+    },
+    {
+        "id": "ee3fa0e4c2cb4cd4",
+        "type": "debug",
+        "z": "1e0f0ee31a8e931e",
+        "name": "OUT",
+        "active": false,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "payload",
+        "targetType": "msg",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 1130,
+        "y": 280,
+        "wires": []
+    },
+    {
+        "id": "38ef7d72a5c2e515",
+        "type": "inject",
+        "z": "1e0f0ee31a8e931e",
+        "name": "Reset to Simulation",
+        "props": [
+            {
+                "p": "payload"
+            },
+            {
+                "p": "topic",
+                "vt": "str"
+            }
+        ],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "reset_source",
+        "payload": "",
+        "payloadType": "date",
+        "x": 390,
+        "y": 560,
+        "wires": [
+            [
+                "b3ae464738933253"
+            ]
+        ]
+    }
+]

@@ -10,7 +10,7 @@ Arduino Uno sends text at 9600 baud, newline-delimited. Example:
     Overflow: reserve full and drain rising
     Servo command: 0 degrees
 
-A complete-cycle parser produces upper/lower (cm), valve OPEN/CLOSED, overflow boolean, servo command (degrees) and data_source REAL. Invalid echoes must not become zero-depth readings. **Compatibility note:** the recovered firmware emits the descriptive overflow line above, whereas the latest conversational parser accepts only yes/no. Reconcile this before physical commissioning; otherwise critical frames can be dropped.
+A complete-cycle parser produces upper/lower (cm), valve OPEN/CLOSED, overflow boolean, servo command (degrees) and data_source REAL. Invalid echoes must not become zero-depth readings. The published parser recognizes `no`, `yes` and the descriptive positive overflow line emitted by Demo3. It drops incomplete cycles before forwarding measurements.
 
 ## Source management
 

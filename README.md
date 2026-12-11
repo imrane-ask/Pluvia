@@ -1,5 +1,5 @@
 <div align="center">
-  <img src="assets/branding/pluvia-preview.webp" alt="PLUVIA branding" width="240">
+  <img src="mobile/assets/images/pluvia_logo.jpeg" alt="PLUVIA project logo" width="360">
   <h1>PLUVIA | بلوفيا</h1>
   <p><em>La pluie sous surveillance.</em></p>
   <p>Open-source urban drainage monitoring and early-warning prototype</p>
@@ -51,12 +51,52 @@ flowchart TD
 | [docs/setup.md](docs/setup.md) | Reproduction and demonstration instructions |
 | [arduino/Demo3/Demo3.ino](arduino/Demo3/Demo3.ino) | Team-supplied Demo3 Arduino sketch |
 | `arduino/archive/` | Earlier firmware snapshots |
-| [hardware/solidworks/](hardware/solidworks/) | CAD assembly instructions; STEP models pending upload |
-| [assets/branding/](assets/branding/) | Original branding preview; full-resolution asset pending |
-| `backend/` | Node-RED flow export from the development PC |
-| `mobile/` | Flutter Android source and original branding assets |
+| [hardware/solidworks/](hardware/solidworks/) | Master STEP assembly, four scenarios and SolidWorks import instructions |
+| [assets/branding/](assets/branding/) | Compact branding preview |
+| [backend/flows.json](backend/flows.json) | Node-RED flow export from the development PC |
+| [mobile/](mobile/) | Flutter Android source and original branding assets |
 
-The documentation is being assembled from project records. The final team-supplied Demo3 sketch is available. The exact local Flutter source, Node-RED export, CAD package and original branding assets must still be uploaded from the development PC; do not mistake documentation for a complete runnable checkout. The CAD package uses STEP exchange models rather than native SolidWorks constraints or configurations.
+[Original 1448 × 1086 logo](mobile/assets/images/pluvia_logo.jpeg) · [Master CAD assembly](hardware/solidworks/SMART_DRAIN_FINAL/01_OUVRIR_CE_FICHIER.step) · [Standalone CAD scenarios](hardware/solidworks/SMART_DRAIN_FINAL/03_SECOURS_NE_PAS_ASSEMBLER/)
+
+## Run the prototype
+
+1. Install Node.js and Node-RED on the backend computer. Run `node-red`, open `http://localhost:1880`, and use **Manage palette → Install** to add `node-red-node-serialport` (the project uses 2.1.1). Import [flows.json](backend/flows.json) into an empty flow workspace and deploy. The simulator emits a sample every two seconds.
+2. Open `http://localhost:1880/api/stations/MRK-ISSIL-01`. Before the first sample the endpoint returns HTTP 503. Once measurements arrive, check for HTTP 200, a fresh timestamp and `data_source: SIMULATION`.
+3. Install Flutter with an Android toolchain and a Dart SDK compatible with `^3.14.2`. Connect an Android device with USB debugging enabled. From the repository root run:
+
+   ```sh
+   cd mobile
+   flutter doctor
+   flutter pub get
+   flutter devices
+   flutter run
+   ```
+
+4. Put the phone and backend computer on the same trusted LAN. In **Réglages**, enter the computer’s LAN address and port `1880`, test the connection and save. The simulator cycles through rising levels so you can observe the dashboard, acknowledge an alarm and inspect the incident history.
+5. For physical telemetry, open [Demo3.ino](arduino/Demo3/Demo3.ino) in Arduino IDE with the Uno board and Servo library installed. Verify wiring, dry gaps and servo travel against [the engineering notes](docs/engineering.md) before uploading. Close Serial Monitor, select the Uno’s port in Node-RED’s serial input and deploy. A complete measurement changes the source to `REAL`. After unplugging the board, use **Reset to Simulation** to deliberately resume simulated readings.
+
+[Node-RED installation](https://nodered.org/docs/getting-started/local) · [Serial palette](https://flows.nodered.org/node/node-red-node-serialport) · [Flutter Android setup](https://docs.flutter.dev/platform-integration/android/setup)
+
+## Design research and control
+
+The team explored pinch tubes, sliding gates and a lift-up plug. The available tube resisted the hobby servo, while sliding gates introduced friction and leakage. The tabletop design therefore treats measured depth, commanded valve angle and observed water diversion as separate quantities. The CAD package illustrates four hydraulic scenarios. Its conceptual assembly includes three sensors, while Demo3 reads two. [Mechanical trade-offs and calibration method](docs/engineering.md)
+
+The firmware subtracts the measured air gap from the calibrated dry gap to estimate water depth. Demo3 uses reference dry gaps of 84 mm in the drain and 60 mm in the reserve. It commands diversion at 50 mm in the drain, stops filling the reserve at 30 mm, and uses a lower 20 mm reset threshold to avoid repeated switching near the stop level.
+
+```mermaid
+flowchart TD
+    Sample[Complete telemetry sample] --> Flag{Arduino overflow flag?}
+    Flag -->|Yes| C[CRITICAL]
+    Flag -->|No| Basin{Reserve at least 3 cm?}
+    Basin -->|Yes| Trend{Drain at least 5 cm and rising?}
+    Trend -->|Yes| C
+    Trend -->|No| W[WARNING]
+    Basin -->|No| Depth{Drain at least 5 cm?}
+    Depth -->|Yes| E[ELEVATED]
+    Depth -->|No| N[NORMAL]
+```
+
+Node-RED marks the drain as rising when three successive depths are nondecreasing and the last exceeds the first by at least 0.3 cm. It publishes the result, source and timestamp together. The Android app polls this snapshot and records critical episodes locally. [Telemetry contract](docs/architecture.md) · [Reported tests and commissioning procedure](docs/validation.md)
 
 ## Status
 
