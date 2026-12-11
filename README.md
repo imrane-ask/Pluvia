@@ -47,6 +47,18 @@ flowchart TD
 
 The exported view shows simulation mode with the serial input disconnected. The virtual Arduino supplies readings to `Source Manager`, and `Risk Engine` reports `NORMAL`. The HTTP branch serves the latest station reading to the Flutter app. [Import the Node-RED flow](backend/flows.json).
 
+## Android app gallery
+
+Select a screenshot to view it at full size. The alert screens identify whether the readings came from the simulator or the physical Arduino.
+
+| Launch | Dashboard | Digital twin | Station instrumentation |
+|---|---|---|---|
+| [![Launch](docs/images/mobile/launch.webp)](docs/images/mobile/launch.webp) | [![Dashboard](docs/images/mobile/dashboard.webp)](docs/images/mobile/dashboard.webp) | [![Digital twin](docs/images/mobile/digital-twin.webp)](docs/images/mobile/digital-twin.webp) | [![Station instrumentation](docs/images/mobile/station.webp)](docs/images/mobile/station.webp) |
+
+| Simulated critical alert | Alert center | Physical Arduino incidents | Connection settings |
+|---|---|---|---|
+| [![Simulated critical alert](docs/images/mobile/critical-alert.webp)](docs/images/mobile/critical-alert.webp) | [![Alert center](docs/images/mobile/alert-center.webp)](docs/images/mobile/alert-center.webp) | [![Physical Arduino incidents](docs/images/mobile/arduino-history.webp)](docs/images/mobile/arduino-history.webp) | [![Connection settings](docs/images/mobile/settings.webp)](docs/images/mobile/settings.webp) |
+
 ## Capabilities
 
 - Arduino-local water diversion, reserve protection and alarm logic.
